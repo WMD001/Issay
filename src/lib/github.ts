@@ -16,16 +16,18 @@ export type ReactionContent =
   | 'rocket'
   | 'eyes';
 
-interface GitHubUser {
+export interface GitHubUser {
   login: string;
   avatar_url: string;
+  html_url?: string;
 }
 
-interface GitHubLabel {
+export interface GitHubLabel {
   name: string;
+  color?: string | null;
 }
 
-interface GitHubReactions {
+export interface GitHubReactions {
   total_count?: number;
   '+1'?: number;
   '-1'?: number;
@@ -37,7 +39,8 @@ interface GitHubReactions {
   eyes?: number;
 }
 
-interface GitHubIssue {
+/** 与 GitHub Issues API 保持兼容的原始数据，供外部动态时间线直接消费 */
+export interface GitHubIssue {
   number: number;
   title?: string | null;
   body?: string | null;
@@ -49,6 +52,7 @@ interface GitHubIssue {
   user: GitHubUser;
   reactions?: GitHubReactions;
   pull_request?: unknown;
+  html_url?: string;
 }
 
 interface GitHubComment {
@@ -242,6 +246,55 @@ export async function getPosts(
     total: posts.length,
     hasMore: hasNext,
   };
+}
+
+export interface GetTimelineIssuesOptions {
+  page?: number;
+  perPage?: number;
+  labels?: string[];
+  token?: string;
+}
+
+/**
+ * 获取 GitHub Issues 原始格式的说说列表。
+ * 用于向 Stellar 动态时间线等外部组件提供与 GitHub Issues API 兼容的数据。
+ */
+export async function getTimelineIssues(
+  options: GetTimelineIssuesOptions = {}
+): Promise<GitHubIssue[]> {
+  const { page = 1, perPage = 30, labels = [], token } = options;
+  const safePage = Math.max(1, page);
+  const safePerPage = Math.min(100, Math.max(1, perPage));
+  const labelNames = normalizeLabels(['shuoshuo', ...labels]);
+  const labelsParam = labelNames.map(name => encodeURIComponent(name)).join(',');
+
+  const res = await githubRead(
+    `/repos/${getRepo()}/issues?labels=${labelsParam}&state=open&sort=created&direction=desc&per_page=${safePerPage}&page=${safePage}`,
+    token
+  );
+  const issues = (await res.json()) as GitHubIssue[];
+
+  return issues
+    .filter(issue => !issue.pull_request)
+    .filter(
+      issue => !hasLabel((issue.labels ?? []).map(l => l.name), 'draft')
+    )
+    .map(issue => {
+      const login = issue.user?.login ?? process.env.GITHUB_OWNER ?? '';
+      return {
+        ...issue,
+        labels: (issue.labels ?? []).map(label => ({
+          ...label,
+          color: label.color || '8b5cf6',
+        })),
+        reactions: normalizeReactions(issue.reactions),
+        user: {
+          login,
+          avatar_url: issue.user?.avatar_url ?? '',
+          html_url: issue.user?.html_url ?? `https://github.com/${login}`,
+        },
+      };
+    });
 }
 
 /** 获取单条说说 */

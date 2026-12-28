@@ -69,6 +69,7 @@ src/
 | `/api/posts/[id]` | GET/PATCH/DELETE | GET 公开，其余管理员 | 单篇 CRUD |
 | `/api/comments` | GET/POST/PUT | GET 公开，POST/PUT 已登录 | 评论列表/创建/表情回应 |
 | `/api/upload` | POST | 管理员 | 图片上传（≤10MB） |
+| `/api/timeline` | GET | 公开 | 返回 GitHub Issues 兼容 JSON，带 CORS，供 Stellar 动态时间线等外部页面直接接入 |
 
 ## 环境变量
 

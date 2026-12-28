@@ -88,6 +88,7 @@ src/
 │   │   ├── posts/              # Post CRUD
 │   │   ├── comments/           # Comments + emoji reactions
 │   │   ├── labels/             # Custom labels for filtering
+│   │   ├── timeline/           # GitHub Issues-compatible public timeline API (CORS enabled)
 │   │   └── upload/             # Image upload (GitHub Contents API)
 │   ├── post/[id]/              # Post detail page
 │   ├── drafts/                 # Draft management (admin)
@@ -119,6 +120,16 @@ src/
 │   └── next-auth.d.ts          # NextAuth type extensions
 └── proxy.ts                    # Cache-control headers (Next.js 16 proxy)
 ```
+
+## Public Timeline API
+
+`GET /api/timeline?labels=shuoshuo&per_page=30&page=1` returns a GitHub Issues-compatible JSON array (pull requests and drafts excluded) with CORS enabled, ready for Stellar's `timeline` tag or sidebar widget:
+
+```
+{% timeline user:WMD001 api:https://issay.wmd001.top/api/timeline?labels=shuoshuo %}
+```
+
+Supports `labels`/`label`, `per_page`/`limit`/`perPage` (1–100, default 30), and `page`.
 
 ## Permissions
 

@@ -88,6 +88,7 @@ src/
 │   │   ├── posts/              # 帖子 CRUD
 │   │   ├── comments/           # 评论 + 表情回应
 │   │   ├── labels/             # 用于筛选的自定义标签
+│   │   ├── timeline/           # GitHub Issues 兼容的动态时间线接口（带 CORS）
 │   │   └── upload/             # 图片上传（GitHub Contents API）
 │   ├── post/[id]/              # 帖子详情页
 │   ├── drafts/                 # 草稿管理（管理员）
@@ -119,6 +120,16 @@ src/
 │   └── next-auth.d.ts          # NextAuth 类型扩展
 └── proxy.ts                    # 缓存控制头（Next.js 16 proxy）
 ```
+
+## 对外动态时间线接口
+
+`GET /api/timeline?labels=shuoshuo&per_page=30&page=1` 返回与 GitHub Issues API 兼容的 JSON 数组（已排除 PR 与草稿），并开放 CORS，可直接用于 Stellar 主题的 `timeline` 标签或侧栏 `timeline` 组件：
+
+```
+{% timeline user:WMD001 api:https://issay.wmd001.top/api/timeline?labels=shuoshuo %}
+```
+
+支持 `labels`/`label`、`per_page`/`limit`/`perPage`（1–100，默认 30）、`page` 参数。
 
 ## 权限体系
 
